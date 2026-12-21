@@ -1,0 +1,13 @@
+scope	model	cells	dnm_dev_explained	dnm_dev_drop	gnomad_dev_explained	gnomad_dev_drop
+non-island	bed (16)	16	0.861533	2445.13	0.947265	272762
+non-island	enc (10)	10	0.448364	1272.51	0.298789	86035.5
+non-island	bed3	3	0.5477	1554.44	0.479086	137951
+non-island	enc3	3	0.367613	1043.33	0.20279	58392.8
+non-island	bed x enc	160	1	2838.12	1	287947
+non-island	bed3 x enc3	9	0.637782	1810.1	0.526	151460
+all CpG	bed (16)	32	0.885271	3942.15	0.954358	335210
+all CpG	enc (10)	20	0.609827	2715.59	0.398213	139869
+all CpG	bed3	6	0.677313	3016.11	0.562824	197687
+all CpG	enc3	6	0.552444	2460.06	0.311465	109399
+all CpG	bed x enc	318	1	4453.05	1	351241
+all CpG	bed3 x enc3	18	0.740691	3298.33	0.604371	212280

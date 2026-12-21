@@ -1,0 +1,10 @@
+# Equivalent conda environment (the original runs used a pip virtualenv; see requirements.txt). Not tested as a conda build.
+name: phat
+channels: [conda-forge, bioconda]
+dependencies:
+  - python=3.12
+  - ucsc-liftover
+  - bcftools=1.21
+  - pip
+  - pip:
+      - -r requirements.txt
