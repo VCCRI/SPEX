@@ -1,7 +1,7 @@
 """CAPS of 5' UTR SNVs (and 3' UTR and synonymous for comparison) under SPEX (held-out phat) and C11, split by CpG island,
 theta class (CpG transition / other transition / transversion), filter status, median coverage bin, GC decile and TSS-distance bin.
 Groups as caps_models_final.py: cls == 4 with canonical worst_csq 5_prime_UTR_variant / 3_prime_UTR_variant; synonymous by worst_csq.
-Inputs: per-chromosome tables of all sites (outcome, held-out phat) row-aligned with the covariate tables;
+Inputs: held-out phat of observed SNVs (v1ss/obs) row-aligned with the observed rows of the covariate tables (feat11);
 observed SNVs (cls, ie, single, phat_c11); gnomAD v4.1 base table worst_csq. Writes utr5_caps.tsv."""
 import sys
 import polars as pl
@@ -18,17 +18,13 @@ SPLITS = {"all": [], "island": ["island"], "tcls": ["tcls"], "island x tcls": ["
 
 parts = []
 for c in range(1, 23):
-    a = (pl.scan_parquet(f"{W}/v1fine/chr{c}.parquet").select("pos", "alt_g", "outcome", "phat_ho").with_row_index("i")
+    a = pl.read_parquet(f"{W}/v1ss/obs_chr{c}.parquet", columns=["pos", "alt_g", "phat_ho"])
+    f = (pl.scan_parquet(f"{W}/feat11/chr{c}.parquet").select("pos", "outcome", "cgi6", "tcls", "covb", "gc6", "tss6")
          .filter(pl.col("outcome") > 0).collect(engine="streaming"))
-    s = pl.read_parquet(f"{W}/v1ss/obs_chr{c}.parquet", columns=["pos", "alt_g", "phat_ho"])
-    assert s.height == a.height and (s["pos"] == a["pos"]).all() and (s["alt_g"] == a["alt_g"]).all(), c
-    a = a.with_columns(s["phat_ho"])
-    f = (pl.scan_parquet(f"{W}/feat11/chr{c}.parquet").select("pos", "outcome", "cgi6", "tcls", "covb", "gc6", "tss6").with_row_index("i")
-         .filter(pl.col("outcome") > 0).collect(engine="streaming"))
-    assert a.height == f.height and (a["i"] == f["i"]).all() and (a["pos"] == f["pos"]).all(), c
-    a = pl.concat([a.drop("i", "outcome"), f.drop("i", "pos", "outcome")], how="horizontal")
+    assert a.height == f.height and (a["pos"] == f["pos"]).all(), c
+    a = pl.concat([a, f.drop("pos", "outcome")], how="horizontal")
     e = pl.read_parquet(f"{W}/export_v1ss/chr{c}.parquet", columns=["pos", "ref_g", "alt_g", "cls", "ie", "single"])
-    x = pl.read_parquet(f"{W}/q50/obs_chr{c}.parquet", columns=["pos", "alt_g", "phat_c11"])
+    x = pl.read_parquet(f"{W}/q66/obs_t_chr{c}.parquet", columns=["pos", "alt_g", "phat_c11"])
     assert x.select("pos", "alt_g").equals(e.select("pos", "alt_g")), c
     e = e.with_columns(x["phat_c11"])
     v = (pl.scan_parquet(BASE).select("locus", "alleles", "worst_csq")

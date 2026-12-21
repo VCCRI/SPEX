@@ -81,7 +81,7 @@ for c in range(1, 23):
 
     e = pl.read_parquet(f"{R}/mutability_design/work/export_v1ss/chr{c}.parquet", columns=["pos", "ref_g", "alt_g", "ie", "single"]).with_columns(
         pl.col("ref_g").cast(pl.Int8), pl.col("alt_g").cast(pl.Int8))
-    x = pl.read_parquet(f"{R}/mutability_design/work/q50/obs_chr{c}.parquet", columns=["pos", "alt_g", "phat_c11"])
+    x = pl.read_parquet(f"{R}/mutability_design/work/q66/obs_t_chr{c}.parquet", columns=["pos", "alt_g", "phat_c11"])
     assert x.select("pos", "alt_g").equals(e.select("pos", "alt_g")), c
     v = pl.read_parquet(f"{R}/mutability_design/work/v1ss/obs_chr{c}.parquet", columns=["pos", "alt_g", "phat_ho"])
     assert v.select("pos", "alt_g").equals(e.select("pos", "alt_g")), c
