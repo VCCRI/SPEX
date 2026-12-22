@@ -18,10 +18,10 @@ for ax, g, title in zip(axes, ["synonymous", "missense"], "ab"):
     for j, (m, label, col) in enumerate(MODELS):
         s = t[(t.group == g) & (t.model == m)].sort_values("dec")
         x = s.dec + (j - 1.5) * 0.15
-        ax.errorbar(x, s.caps, yerr=1.96 * s.se_block, fmt="o-", color=col, ms=3, lw=0.7, elinewidth=0.7, label=label)
+        ax.errorbar(x, s.caps, yerr=1.96 * s.se, fmt="o-", color=col, ms=3, lw=0.7, elinewidth=0.7, label=label)
         d1, d10 = s.set_index("dec").loc[1], s.set_index("dec").loc[10]
         print(f"{g:10s} {label:16s} decile 1 {d1.caps:+.4f}  decile 10 {d10.caps:+.4f}  gradient {d1.caps - d10.caps:.4f} "
-              f"(SE {np.hypot(d1.se_block, d10.se_block):.4f})")
+              f"(SE {np.hypot(d1.se, d10.se):.4f})")
     ax.axhline(0, color="#9c9c9c", lw=0.6)
     ax.set_xticks(range(1, 11))
     ax.set_xlabel("LOEUF decile (1 = most constrained)")
