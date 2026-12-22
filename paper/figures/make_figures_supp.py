@@ -17,7 +17,7 @@ BLUE, ORANGE, AQUA, YELLOW = "#257de0", "#f47230", "#00b894", "#f2a600"
 SEQ = ["#84b9f3", "#338ced", "#1b64be", "#0e3d7e"]          # ordinal blue ramp, steps 250 / 400 / 550 / 700
 INK, INK2, GRID = "#191919", "#666666", "#e3e3e3"
 plt.rcParams.update({
-    "font.family": "Nimbus Sans", "font.size": 7, "axes.titlesize": 7.5, "axes.labelsize": 7, "xtick.labelsize": 6.5,
+    "font.family": ["Nimbus Sans", "Helvetica", "Arial"], "font.size": 7, "axes.titlesize": 7.5, "axes.labelsize": 7, "xtick.labelsize": 6.5,
     "ytick.labelsize": 6.5, "legend.fontsize": 6.5, "axes.linewidth": 0.6, "xtick.major.width": 0.6, "ytick.major.width": 0.6,
     "xtick.major.size": 2.5, "ytick.major.size": 2.5, "axes.edgecolor": INK2, "axes.labelcolor": INK, "text.color": INK,
     "xtick.color": INK2, "ytick.color": INK2, "axes.spines.top": False, "axes.spines.right": False,
@@ -44,7 +44,7 @@ def zero(ax, axis="x", v=0.0):
 def fig_methsrc():
     C = pd.read_csv(f"{H}/methsrc/methsrc_compare.tsv", sep="\t")
     C = C[C.scope == "non-island"].set_index("model")
-    rows = [("bed (16)", "BED, 16 levels", BLUE), ("bed3", "BED, 3 levels", BLUE),
+    rows = [("bed (16)", "Germline map, 16 levels", BLUE), ("bed3", "Germline map, 3 levels", BLUE),
             ("enc (10)", "Testis WGBS, deciles", ORANGE), ("enc3", "Testis WGBS, 3 levels", ORANGE)]
     P = pd.read_csv(f"{H}/methsrc/methsrc_cells.tsv", sep="\t")
     P = P[(P.bed >= 0) & (P.enc >= 0) & (P.sites > 0) & (P.isl == 0)]   # non-island CpGs scored by both sources, as the deviance test
@@ -55,8 +55,8 @@ def fig_methsrc():
         return g, r, r * np.exp(-1.96 * se), r * np.exp(1.96 * se)
 
     fig, axs = plt.subplots(1, 4, figsize=(W2, 5.2 * CM), gridspec_kw=dict(width_ratios=[1, 1, 1.25, 1.0], wspace=0.6))
-    for ax, col, ttl, lab in ((axs[0], "dnm_dev_explained", "A", "De novo CpG transitions"),
-                              (axs[1], "gnomad_dev_explained", "B", "gnomAD singletons")):
+    for ax, col, ttl, lab in ((axs[0], "dnm_dev_explained", "a", "De novo CpG transitions"),
+                              (axs[1], "gnomad_dev_explained", "b", "gnomAD singletons")):
         y = np.arange(len(rows))[::-1]
         for yi, (k, l, c) in zip(y, rows):
             v = C.loc[k, col]
@@ -70,13 +70,13 @@ def fig_methsrc():
     g, r, lo, hi = rates("bed")
     ax = axs[2]; x = g.index.to_numpy()
     ax.errorbar(x, r, yerr=[r - lo, hi - r], fmt="o", ms=3, color=BLUE, elinewidth=0.8, mec="white", mew=0.4)
-    ax.set_xlabel("BED level (0-15)"); ax.set_ylabel("De novo rate per $10^4$ CpG sites")
-    ax.set_xticks([0, 5, 10, 15]); ax.set_title("C  De novo rate, BED", loc="left", fontweight="bold", fontsize=7.5)
+    ax.set_xlabel("Germline map level (0-15)"); ax.set_ylabel("De novo rate per $10^4$ CpG sites")
+    ax.set_xticks([0, 5, 10, 15]); ax.set_title("c  De novo rate, germline map", loc="left", fontweight="bold", fontsize=7.5)
     g2, r2, lo2, hi2 = rates("enc")
     ax2 = axs[3]; x2 = g2.index.to_numpy()
     ax2.errorbar(x2, r2, yerr=[r2 - lo2, hi2 - r2], fmt="s", ms=3, color=ORANGE, elinewidth=0.8, mec="white", mew=0.4)
     ax2.set_xticks(range(10)); ax2.set_xticklabels([str(i + 1) for i in range(10)])
-    ax2.set_xlabel("WGBS methylation decile"); ax2.set_title("D  De novo rate, testis WGBS", loc="left", fontweight="bold", fontsize=7.5)
+    ax2.set_xlabel("WGBS methylation decile"); ax2.set_title("d  De novo rate, testis WGBS", loc="left", fontweight="bold", fontsize=7.5)
     lim = (0, max(hi.max(), hi2.max()) * 1.05)
     for a in (ax, ax2):
         a.set_ylim(lim); a.grid(axis="y", color=GRID, lw=0.5); a.set_axisbelow(True)
@@ -113,7 +113,7 @@ def fig_dnm_distance():
     ax.set_ylabel("De novo rate ratio vs introns > 5,000 bp")
     ax.set_ylim(0.6, 1.2); ax.grid(axis="y", color=GRID, lw=0.5); ax.set_axisbelow(True)
     ax.legend(loc="lower left", handletextpad=0.3, borderaxespad=0.2)
-    ax.set_title("A", loc="left", fontweight="bold", fontsize=8)
+    ax.set_title("a", loc="left", fontweight="bold", fontsize=8)
     # B: by testis expression, pooled non-SSC cohorts; ratio vs > 5,000 bp within the same expression level, strands combined
     ax = axs[1]
     tl = ["<1", "1-10", "10-50", ">=50"]; tlab = ["< 1 TPM", "1-10 TPM", "10-50 TPM", "≥ 50 TPM"]
@@ -136,7 +136,7 @@ def fig_dnm_distance():
     ax.set_ylim(0.6, 1.3); ax.grid(axis="y", color=GRID, lw=0.5); ax.set_axisbelow(True)
     ax.legend(title="Testis expression (DNMs)", loc="upper left", handletextpad=0.3, borderaxespad=0.2, title_fontsize=6.5, ncol=2,
               columnspacing=0.8)
-    ax.set_title("B", loc="left", fontweight="bold", fontsize=8)
+    ax.set_title("b", loc="left", fontweight="bold", fontsize=8)
     save(fig, "fig_dnm_distance")
     return dict(by_study=out, by_tpm=resB)
 
